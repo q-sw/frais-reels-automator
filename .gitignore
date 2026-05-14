@@ -1,0 +1,29 @@
+# Environnement virtuel
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Google API Secrets (TRÈS IMPORTANT : ne pas committer)
+credentials.json
+token.json
+
+# Données locales (PDF et résultats)
+export_donnees.csv
+*.pdf
+
+# Configuration personnelle (à committer comme exemple ou ignorer selon préférence)
+# Si vous voulez forcer les utilisateurs à créer le leur :
+# config.yaml
+
+# Nix
+.direnv/
+result
+
+# OS spécifiques
+.DS_Store
+Thumbs.db
