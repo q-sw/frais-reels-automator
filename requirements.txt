@@ -1,0 +1,8 @@
+pdfplumber
+pandas
+pdfminer-six
+google-api-python-client
+google-auth-oauthlib
+google-auth-httplib2
+pyyaml
+holidays
