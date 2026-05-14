@@ -18,7 +18,7 @@ Cette année, j'ai décidé d'appliquer mes principes professionnels à ma vie p
     *   Interroge l'API Google Calendar (Calendrier personnel ou partagé).
     *   Identifie automatiquement les jours fériés français.
     *   Croise les données pour déterminer l'état de chaque jour ouvré (Bureau, Télétravail, Congés ou Férié).
-    *   Calcule les frais réels (Train) ou les frais kilométriques (selon le [barème officiel](https://www.service-public.gouv.fr/particuliers/actualites/A14686)) selon votre méthode de transport.
+    *   Calcule les frais réels (Train) ou les frais kilométriques selon les barèmes officiels ([Service-Public](https://www.service-public.gouv.fr/particuliers/actualites/A14686) / [Impots.gouv](https://www.impots.gouv.fr/particulier/frais-de-transport)).
 
 ## Installation
 
