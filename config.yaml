@@ -1,0 +1,31 @@
+# Configuration pour l'extracteur de jours travaillés
+
+# Paramètres des PDF SNCF
+pdf:
+  directory: "/home/qsw/Documents/SNCF/2025/"
+  output_csv: "export_donnees.csv"
+
+# Méthode de détection de présence au bureau
+# Options possibles :
+# - 'sncf' : utilise le fichier CSV généré par script.py
+# - 'calendar' : recherche un mot-clé spécifique dans votre calendrier (ex: "Bureau")
+# - 'manual' : utilise une liste de dates fixes fournie ci-dessous
+office_presence:
+  method: "sncf"
+  calendar_keyword: "Bureau"
+  manual_dates: ["2025-03-10", "2025-03-12"]
+
+# Paramètres Google Calendar
+calendar:
+  name: "Famille"
+  holiday_keyword: "Conges Quentin"
+  start_date: "2025-01-01"
+  end_date: "2025-12-31"
+  working_week_days: ["lundi", "mardi", "mercredi", "jeudi", "vendredi"]
+
+# Paramètres des frais kilométriques (Impositions)
+mileage_expenses:
+  enabled: true
+  horsepower: 5
+  electric_vehicle: false
+  distance_per_day: 35
