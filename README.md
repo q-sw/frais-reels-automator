@@ -1,13 +1,13 @@
 # SNCF Working Days Extractor
 
-Ce projet permet de calculer automatiquement le nombre de jours travaillés (au bureau ou en télétravail), les jours de congés et les frais de transport déductibles en croisant vos justificatifs d'achat SNCF (PDF) et votre calendrier Google.
+Ce projet permet de calculer automatiquement le nombre de jours travaillés (au bureau ou en télétravail), les jours de congés et les frais de transport/télétravail déductibles en croisant vos justificatifs d'achat SNCF (PDF) et votre calendrier Google.
 
 ## Pourquoi ce projet ?
 
 En tant qu'**ingénieur SRE / DevOps**, l'automatisation du "toil" (les tâches répétitives sans valeur ajoutée) est au cœur de mes principes. Pourtant, chaque année, la déclaration d'impôts restait une corvée manuelle fastidieuse :
 *   Parcourir le calendrier pour compter les jours de congés.
 *   Ouvrir chaque PDF de billet de train un par un pour remplir un fichier Excel.
-*   Calculer manuellement les frais kilométriques.
+*   Calculer manuellement les frais kilométriques et les frais de télétravail.
 
 Cette année, j'ai décidé d'appliquer mes principes professionnels à ma vie personnelle. Grâce au développement de l'IA, ce projet qui me semblait complexe lors de mes tentatives passées a pu être réalisé de manière robuste et rapide. Ce qui prenait des heures de saisie manuelle est désormais automatisé en quelques secondes, avec une précision financière garantie (via le type `Decimal`).
 
@@ -19,6 +19,7 @@ Cette année, j'ai décidé d'appliquer mes principes professionnels à ma vie p
     *   Identifie automatiquement les jours fériés français.
     *   Croise les données pour déterminer l'état de chaque jour ouvré (Bureau, Télétravail, Congés ou Férié).
     *   Calcule les frais réels (Train) ou les frais kilométriques selon les barèmes officiels ([Service-Public](https://www.service-public.gouv.fr/particuliers/actualites/A14686) / [Impots.gouv](https://www.impots.gouv.fr/particulier/frais-de-transport)).
+    *   Calcule les frais de télétravail selon le forfait fiscal ([Impots.gouv](https://www.impots.gouv.fr/particulier/questions/comment-declarer-mes-frais-engages-au-titre-du-teletravail-domicile-en-2020) / [Service-Public](https://entreprendre.service-public.gouv.fr/actualites/A18043)).
 
 ## Installation
 
@@ -44,6 +45,7 @@ Adaptez le fichier à votre situation :
 *   `office_presence.method` : `sncf`, `calendar` ou `manual`.
 *   `calendar.holiday_keyword` : Le mot-clé pour vos congés (ex: "Congés Quentin").
 *   `mileage_expenses` : Paramètres de votre véhicule (puissance fiscale, électrique ou non).
+*   `remote_work_expenses` : Paramètres pour le télétravail (forfait journalier et plafond).
 
 ### 2. Google Calendar API
 

@@ -29,3 +29,12 @@ mileage_expenses:
   horsepower: 5
   electric_vehicle: false
   distance_per_day: 35
+
+# Paramètres des frais de télétravail (Impositions)
+remote_work_expenses:
+  # Activer ou désactiver le calcul
+  enabled: true
+  # Forfait journalier (2.70€ par défaut, 3.30€ si accord d'entreprise)
+  daily_rate: 2.70
+  # Plafond annuel (626.40€ par défaut)
+  annual_cap: 626.40

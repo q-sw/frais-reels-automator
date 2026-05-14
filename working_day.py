@@ -157,6 +157,13 @@ def calculate_mileage_expenses(distance, horsepower, is_electric):
         
     return amount.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
+def calculate_remote_work_expenses(remote_days, daily_rate, annual_cap):
+    """Calcule le montant forfaitaire des frais de télétravail."""
+    rate = Decimal(str(daily_rate))
+    cap = Decimal(str(annual_cap))
+    amount = Decimal(str(remote_days)) * rate
+    return min(amount, cap).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
 def process_stats(start_date, end_date, holiday_days, office_days, working_week_indices):
     """Parcourt la période et calcule les statistiques de présence."""
     stats = {"CONGÉS": 0, "BUREAU": 0, "TÉLÉTRAVAIL": 0, "TRAVAILLÉ": 0, "FÉRIÉ": 0}
@@ -216,6 +223,18 @@ def run_analysis():
             print("-" * 20)
             print(f"FRAIS KILOMÉTRIQUES ({mile_cfg.get('horsepower')} CV)")
             print(f"Distance totale        : {total_dist} km | Montant déductible : {amount:.2f} €")
+
+    remote_cfg = config.get('remote_work_expenses', {})
+    if remote_cfg.get('enabled'):
+        remote_amount = calculate_remote_work_expenses(
+            stats['TÉLÉTRAVAIL'], 
+            remote_cfg.get('daily_rate', 2.70), 
+            remote_cfg.get('annual_cap', 626.40)
+        )
+        print("-" * 20)
+        print(f"FRAIS DE TÉLÉTRAVAIL")
+        print(f"Jours de télétravail   : {stats['TÉLÉTRAVAIL']}")
+        print(f"Montant déductible     : {remote_amount:.2f} €")
 
 if __name__ == "__main__":
     run_analysis()
