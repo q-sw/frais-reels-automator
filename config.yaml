@@ -1,4 +1,4 @@
-# Configuration pour l'extracteur de jours travaillés
+# Configuration pour Frais Réels Automator
 
 # Paramètres des PDF SNCF
 pdf:
@@ -7,7 +7,7 @@ pdf:
 
 # Méthode de détection de présence au bureau
 # Options possibles :
-# - 'sncf' : utilise le fichier CSV généré par script.py
+# - 'sncf' : utilise le fichier CSV généré par sncf_extract.py
 # - 'calendar' : recherche un mot-clé spécifique dans votre calendrier (ex: "Bureau")
 # - 'manual' : utilise une liste de dates fixes fournie ci-dessous
 office_presence:

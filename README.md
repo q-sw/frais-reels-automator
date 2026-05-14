@@ -1,4 +1,4 @@
-# SNCF Working Days Extractor
+# Frais Réels Automator
 
 Ce projet permet de calculer automatiquement le nombre de jours travaillés (au bureau ou en télétravail), les jours de congés et les frais de transport/télétravail déductibles en croisant vos justificatifs d'achat SNCF (PDF) et votre calendrier Google.
 
@@ -60,7 +60,7 @@ En sortie, Terraform vous fournira les URLs directes pour finaliser la configura
 
 #### Option B : Configuration Manuelle
 1.  Allez sur la [Google Cloud Console](https://console.cloud.google.com/).
-2.  Créez un projet nommé "SNCF Working Days".
+2.  Créez un projet nommé "Frais Réels Automator".
 3.  Activez la **Google Calendar API**.
 4.  Configurez l'écran de consentement OAuth (ajoutez votre email dans les **Test Users**).
 5.  Créez des identifiants **OAuth client ID** (type "Desktop App").

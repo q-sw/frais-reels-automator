@@ -1,5 +1,5 @@
 {
-  description = "Environnement de développement pour l'extraction de données PDF SNCF";
+  description = "Calcul automatique des frais réels (SNCF, télétravail, kilométrique)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -29,7 +29,7 @@
           ];
 
           shellHook = ''
-            echo "Environnement de développement PDF SNCF chargé."
+            echo "Environnement Frais Réels Automator chargé."
             echo "Python version: $(python --version)"
           '';
         };

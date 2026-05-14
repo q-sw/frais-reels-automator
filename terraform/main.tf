@@ -21,8 +21,8 @@ resource "random_id" "project_suffix" {
 
 # Création du projet GCP
 resource "google_project" "project" {
-  name            = "SNCF Working Days"
-  project_id      = "sncf-working-days-${random_id.project_suffix.hex}"
+  name            = "Frais Réels Automator"
+  project_id      = "frais-reels-automator-${random_id.project_suffix.hex}"
   billing_account = var.billing_account
   org_id          = var.org_id
 }
