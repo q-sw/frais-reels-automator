@@ -1,0 +1,221 @@
+import datetime
+import os.path
+import yaml
+import pandas as pd
+import holidays
+from decimal import Decimal, ROUND_HALF_UP
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
+
+# Configuration
+SCOPES = ["https://www.googleapis.com/auth/calendar.readonly"]
+
+def load_config():
+    """Charge la configuration depuis le fichier YAML."""
+    with open("config.yaml", "r") as f:
+        return yaml.safe_load(f)
+
+def get_calendar_service():
+    """Authentifie l'utilisateur et retourne le service Google Calendar."""
+    creds = None
+    if os.path.exists("token.json"):
+        creds = Credentials.from_authorized_user_file("token.json", SCOPES)
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        else:
+            if not os.path.exists("credentials.json"):
+                print("Erreur: Le fichier 'credentials.json' est manquant.")
+                return None
+            flow = InstalledAppFlow.from_client_secrets_file("credentials.json", SCOPES)
+            creds = flow.run_local_server(port=0)
+        with open("token.json", "w") as token:
+            token.write(creds.to_json())
+    return build("calendar", "v3", credentials=creds)
+
+def get_calendar_id(service, target_name):
+    """Retourne l'ID du calendrier correspondant au nom cible."""
+    if target_name == "primary":
+        return "primary"
+    
+    try:
+        calendar_list = service.calendarList().list().execute()
+        for entry in calendar_list.get("items", []):
+            if entry.get("summary") == target_name:
+                return entry.get("id")
+    except HttpError as error:
+        print(f"Erreur lors de la récupération des calendriers : {error}")
+    
+    return "primary"
+
+def fetch_events_as_days(service, calendar_id, start_date, end_date, keyword):
+    """Récupère les jours correspondants à un mot-clé dans le calendrier."""
+    days = set()
+    if not keyword: return days
+    
+    try:
+        events_result = service.events().list(
+            calendarId=calendar_id,
+            timeMin=start_date.isoformat() + "T00:00:00Z",
+            timeMax=end_date.isoformat() + "T23:59:59Z",
+            singleEvents=True,
+            orderBy="startTime",
+            q=keyword,
+        ).execute()
+        
+        for event in events_result.get("items", []):
+            is_all_day = "date" in event["start"]
+            start_str = event["start"].get("date") or event["start"].get("dateTime")[:10]
+            end_str = event["end"].get("date") or event["end"].get("dateTime")[:10]
+            start_dt = datetime.datetime.strptime(start_str, "%Y-%m-%d").date()
+            end_dt = datetime.datetime.strptime(end_str, "%Y-%m-%d").date()
+            
+            curr = start_dt
+            while curr < end_dt if is_all_day else curr <= end_dt:
+                days.add(curr.strftime("%Y-%m-%d"))
+                curr += datetime.timedelta(days=1)
+    except HttpError as error:
+        print(f"Erreur lors de la récupération des événements ({keyword}) : {error}")
+        
+    return days
+
+def load_office_days(config, service, calendar_id, start_date, end_date):
+    """Détermine les jours de bureau selon la méthode choisie dans la config."""
+    presence_cfg = config.get('office_presence', {})
+    method = presence_cfg.get('method', 'sncf')
+    
+    if method == "sncf":
+        csv_path = config['pdf']['output_csv']
+        if not os.path.exists(csv_path):
+            print(f"Fichier {csv_path} manquant. Lancement de l'extraction SNCF...")
+            try:
+                import sncf_extract
+                sncf_extract.extract_pdf_data()
+            except ImportError:
+                print("Erreur : Impossible de trouver sncf_extract.py")
+                return set()
+
+        office_days = set()
+        if os.path.exists(csv_path):
+            df = pd.read_csv(csv_path, sep=";")
+            for date_str in df["date"].dropna().unique():
+                try:
+                    dt = datetime.datetime.strptime(date_str, "%d/%m/%Y")
+                    office_days.add(dt.strftime("%Y-%m-%d"))
+                except ValueError: continue
+        return office_days
+    
+    elif method == "calendar":
+        keyword = presence_cfg.get('calendar_keyword', 'Bureau')
+        print(f"Recherche des jours de bureau via le mot-clé : '{keyword}'")
+        return fetch_events_as_days(service, calendar_id, start_date, end_date, keyword)
+    
+    elif method == "manual":
+        return set(presence_cfg.get('manual_dates', []))
+    
+    return set()
+
+def load_train_expenses(csv_path):
+    """Calcule le montant total des billets de train depuis le CSV avec précision Decimal."""
+    total = Decimal('0.00')
+    if os.path.exists(csv_path):
+        df = pd.read_csv(csv_path, sep=";")
+        for prix_str in df["prix"].dropna():
+            try:
+                # Gestion du format français (16,10 -> 16.10)
+                clean_prix = str(prix_str).replace(",", ".").strip()
+                total += Decimal(clean_prix)
+            except Exception:
+                continue
+    return total
+
+def calculate_mileage_expenses(distance, horsepower, is_electric):
+    """Calcule le montant des frais kilométriques selon le barème fiscal (précision Decimal)."""
+    bareme = {
+        3: (Decimal('0.529'), Decimal('0.316'), Decimal('1065'), Decimal('0.370')),
+        4: (Decimal('0.606'), Decimal('0.340'), Decimal('1330'), Decimal('0.407')),
+        5: (Decimal('0.636'), Decimal('0.357'), Decimal('1395'), Decimal('0.427')),
+        6: (Decimal('0.665'), Decimal('0.374'), Decimal('1457'), Decimal('0.447')),
+        7: (Decimal('0.697'), Decimal('0.394'), Decimal('1515'), Decimal('0.470'))
+    }
+    hp = min(max(int(horsepower), 3), 7)
+    c1, c2, f2, c3 = bareme[hp]
+    
+    dist_dec = Decimal(str(distance))
+    if dist_dec <= 5000:
+        amount = dist_dec * c1
+    elif dist_dec <= 20000:
+        amount = (dist_dec * c2) + f2
+    else:
+        amount = dist_dec * c3
+        
+    if is_electric:
+        amount *= Decimal('1.20')
+        
+    return amount.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
+def process_stats(start_date, end_date, holiday_days, office_days, working_week_indices):
+    """Parcourt la période et calcule les statistiques de présence."""
+    stats = {"CONGÉS": 0, "BUREAU": 0, "TÉLÉTRAVAIL": 0, "TRAVAILLÉ": 0, "FÉRIÉ": 0}
+    fr_holidays = holidays.France()
+    current_date = start_date
+
+    while current_date <= end_date:
+        date_str = current_date.strftime("%Y-%m-%d")
+        if date_str in holiday_days: stats["CONGÉS"] += 1
+        elif current_date in fr_holidays: stats["FÉRIÉ"] += 1
+        elif current_date.weekday() in working_week_indices:
+            stats["TRAVAILLÉ"] += 1
+            if date_str in office_days: stats["BUREAU"] += 1
+            else: stats["TÉLÉTRAVAIL"] += 1
+        current_date += datetime.timedelta(days=1)
+    return stats
+
+def run_analysis():
+    config = load_config()
+    cal_cfg = config['calendar']
+    presence_cfg = config.get('office_presence', {})
+    method = presence_cfg.get('method', 'sncf')
+    
+    start_date = datetime.datetime.strptime(cal_cfg['start_date'], "%Y-%m-%d").date()
+    end_date = datetime.datetime.strptime(cal_cfg['end_date'], "%Y-%m-%d").date()
+
+    service = get_calendar_service()
+    if not service: return
+
+    calendar_id = get_calendar_id(service, cal_cfg['name'])
+    holiday_days = fetch_events_as_days(service, calendar_id, start_date, end_date, cal_cfg['holiday_keyword'])
+    office_days = load_office_days(config, service, calendar_id, start_date, end_date)
+
+    days_map = {"lundi":0, "mardi":1, "mercredi":2, "jeudi":3, "vendredi":4, "samedi":5, "dimanche":6}
+    working_week_indices = [days_map[d.lower()] for d in cal_cfg.get("working_week_days", []) if d.lower() in days_map]
+    
+    stats = process_stats(start_date, end_date, holiday_days, office_days, working_week_indices)
+
+    print(f"Analyse du {start_date} au {end_date}...")
+    print("-" * 20)
+    print(f"Total jours de congés   : {stats['CONGÉS']}")
+    print(f"Total jours fériés      : {stats['FÉRIÉ']}")
+    print(f"Total jours travaillés : {stats['TRAVAILLÉ']}")
+    print(f"  - Dont Bureau        : {stats['BUREAU']}")
+    print(f"  - Dont Télétravail   : {stats['TÉLÉTRAVAIL']}")
+
+    if method == "sncf":
+        train_total = load_train_expenses(config['pdf']['output_csv'])
+        print("-" * 20)
+        print(f"FRAIS RÉELS (TRAIN)")
+        print(f"Montant total déductible : {train_total:.2f} €")
+    else:
+        mile_cfg = config.get('mileage_expenses', {})
+        if mile_cfg.get('enabled'):
+            total_dist = stats['BUREAU'] * mile_cfg.get('distance_per_day', 0)
+            amount = calculate_mileage_expenses(total_dist, mile_cfg.get('horsepower', 5), mile_cfg.get('electric_vehicle', False))
+            print("-" * 20)
+            print(f"FRAIS KILOMÉTRIQUES ({mile_cfg.get('horsepower')} CV)")
+            print(f"Distance totale        : {total_dist} km | Montant déductible : {amount:.2f} €")
+
+if __name__ == "__main__":
+    run_analysis()
