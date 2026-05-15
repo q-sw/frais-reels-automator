@@ -164,7 +164,7 @@ def calculate_remote_work_expenses(remote_days, daily_rate, annual_cap):
     amount = Decimal(str(remote_days)) * rate
     return min(amount, cap).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
-def process_stats(start_date, end_date, holiday_days, office_days, working_week_indices):
+def process_stats(start_date, end_date, holiday_days, presence_days, method, working_week_indices):
     """Parcourt la période et calcule les statistiques de présence."""
     stats = {"CONGÉS": 0, "BUREAU": 0, "TÉLÉTRAVAIL": 0, "TRAVAILLÉ": 0, "FÉRIÉ": 0}
     fr_holidays = holidays.France()
@@ -176,8 +176,14 @@ def process_stats(start_date, end_date, holiday_days, office_days, working_week_
         elif current_date in fr_holidays: stats["FÉRIÉ"] += 1
         elif current_date.weekday() in working_week_indices:
             stats["TRAVAILLÉ"] += 1
-            if date_str in office_days: stats["BUREAU"] += 1
-            else: stats["TÉLÉTRAVAIL"] += 1
+            if method == "calendar":
+                # Pour le calendrier, presence_days contient les jours de TÉLÉTRAVAIL
+                if date_str in presence_days: stats["TÉLÉTRAVAIL"] += 1
+                else: stats["BUREAU"] += 1
+            else:
+                # Pour SNCF et Manuel, presence_days contient les jours de BUREAU
+                if date_str in presence_days: stats["BUREAU"] += 1
+                else: stats["TÉLÉTRAVAIL"] += 1
         current_date += datetime.timedelta(days=1)
     return stats
 
@@ -195,12 +201,12 @@ def run_analysis():
 
     calendar_id = get_calendar_id(service, cal_cfg['name'])
     holiday_days = fetch_events_as_days(service, calendar_id, start_date, end_date, cal_cfg['holiday_keyword'])
-    office_days = load_office_days(config, service, calendar_id, start_date, end_date)
+    presence_days = load_office_days(config, service, calendar_id, start_date, end_date)
 
     days_map = {"lundi":0, "mardi":1, "mercredi":2, "jeudi":3, "vendredi":4, "samedi":5, "dimanche":6}
-    working_week_indices = [days_map[d.lower()] for d in cal_cfg.get("working_week_days", []) if d.lower() in days_map]
-    
-    stats = process_stats(start_date, end_date, holiday_days, office_days, working_week_indices)
+    working_week_indices = [days_map[d.lower()] for d in cal_cfg.get('working_week_days', [])]
+
+    stats = process_stats(start_date, end_date, holiday_days, presence_days, method, working_week_indices)
 
     print(f"Analyse du {start_date} au {end_date}...")
     print("-" * 20)

@@ -8,27 +8,27 @@ pdf:
 # Méthode de détection de présence au bureau
 # Options possibles :
 # - 'sncf' : utilise le fichier CSV généré par sncf_extract.py
-# - 'calendar' : recherche un mot-clé spécifique dans votre calendrier (ex: "Bureau")
+# - 'calendar' : recherche un mot-clé spécifique dans votre calendrier (ex: "Télétravail")
 # - 'manual' : utilise une liste de dates fixes fournie ci-dessous
 office_presence:
   method: "sncf"
-  calendar_keyword: "Bureau"
+  calendar_keyword: "Télétravail"
   manual_dates: ["2025-03-10", "2025-03-12"]
 
 # Paramètres Google Calendar
 calendar:
   name: "Famille"
-  holiday_keyword: "Conges Quentin"
+  holiday_keyword: "Conges Melina"
   start_date: "2025-01-01"
   end_date: "2025-12-31"
-  working_week_days: ["lundi", "mardi", "mercredi", "jeudi", "vendredi"]
+  working_week_days: ["lundi", "mardi", "mercredi", "jeudi"]
 
 # Paramètres des frais kilométriques (Impositions)
 mileage_expenses:
   enabled: true
-  horsepower: 5
+  horsepower: 3
   electric_vehicle: false
-  distance_per_day: 35
+  distance_per_day: 31
 
 # Paramètres des frais de télétravail (Impositions)
 remote_work_expenses:
