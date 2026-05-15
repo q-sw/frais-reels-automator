@@ -20,6 +20,7 @@ Cette année, j'ai décidé d'appliquer mes principes professionnels à ma vie p
     *   Croise les données pour déterminer l'état de chaque jour ouvré (Bureau, Télétravail, Congés ou Férié).
     *   Calcule les frais réels (Train) ou les frais kilométriques selon les barèmes officiels ([Service-Public](https://www.service-public.gouv.fr/particuliers/actualites/A14686) / [Impots.gouv](https://www.impots.gouv.fr/particulier/frais-de-transport)).
     *   Calcule les frais de télétravail selon le forfait fiscal ([Impots.gouv](https://www.impots.gouv.fr/particulier/questions/comment-declarer-mes-frais-engages-au-titre-du-teletravail-domicile-en-2020) / [Service-Public](https://entreprendre.service-public.gouv.fr/actualites/A18043)).
+    *   Calcule les frais de repas selon le forfait 2025 ([Impots.gouv](https://www.impots.gouv.fr/particulier/frais-de-repas)).
 
 ## Installation
 

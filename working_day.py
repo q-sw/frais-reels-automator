@@ -164,6 +164,14 @@ def calculate_remote_work_expenses(remote_days, daily_rate, annual_cap):
     amount = Decimal(str(remote_days)) * rate
     return min(amount, cap).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
+def calculate_meal_expenses(office_days, employer_contribution):
+    """Calcule le montant déductible des frais de repas (forfait 2025)."""
+    # Forfait 2025 : 5.45€
+    forfait = Decimal('5.45')
+    contribution = Decimal(str(employer_contribution))
+    daily_deduction = max(Decimal('0.00'), forfait - contribution)
+    return (Decimal(str(office_days)) * daily_deduction).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
 def process_stats(start_date, end_date, holiday_days, presence_days, method, working_week_indices):
     """Parcourt la période et calcule les statistiques de présence."""
     stats = {"CONGÉS": 0, "BUREAU": 0, "TÉLÉTRAVAIL": 0, "TRAVAILLÉ": 0, "FÉRIÉ": 0}
@@ -216,6 +224,8 @@ def run_analysis():
     print(f"  - Dont Bureau        : {stats['BUREAU']}")
     print(f"  - Dont Télétravail   : {stats['TÉLÉTRAVAIL']}")
 
+    train_total = Decimal('0.00')
+    mileage_total = Decimal('0.00')
     if method == "sncf":
         train_total = load_train_expenses(config['pdf']['output_csv'])
         print("-" * 20)
@@ -225,14 +235,15 @@ def run_analysis():
         mile_cfg = config.get('mileage_expenses', {})
         if mile_cfg.get('enabled'):
             total_dist = stats['BUREAU'] * mile_cfg.get('distance_per_day', 0)
-            amount = calculate_mileage_expenses(total_dist, mile_cfg.get('horsepower', 5), mile_cfg.get('electric_vehicle', False))
+            mileage_total = calculate_mileage_expenses(total_dist, mile_cfg.get('horsepower', 5), mile_cfg.get('electric_vehicle', False))
             print("-" * 20)
             print(f"FRAIS KILOMÉTRIQUES ({mile_cfg.get('horsepower')} CV)")
-            print(f"Distance totale        : {total_dist} km | Montant déductible : {amount:.2f} €")
+            print(f"Distance totale        : {total_dist} km | Montant déductible : {mileage_total:.2f} €")
 
+    remote_total = Decimal('0.00')
     remote_cfg = config.get('remote_work_expenses', {})
     if remote_cfg.get('enabled'):
-        remote_amount = calculate_remote_work_expenses(
+        remote_total = calculate_remote_work_expenses(
             stats['TÉLÉTRAVAIL'], 
             remote_cfg.get('daily_rate', 2.70), 
             remote_cfg.get('annual_cap', 626.40)
@@ -240,7 +251,24 @@ def run_analysis():
         print("-" * 20)
         print(f"FRAIS DE TÉLÉTRAVAIL")
         print(f"Jours de télétravail   : {stats['TÉLÉTRAVAIL']}")
-        print(f"Montant déductible     : {remote_amount:.2f} €")
+        print(f"Montant déductible     : {remote_total:.2f} €")
+
+    meal_total = Decimal('0.00')
+    meal_cfg = config.get('meal_expenses', {})
+    if meal_cfg.get('enabled'):
+        meal_total = calculate_meal_expenses(
+            stats['BUREAU'],
+            meal_cfg.get('employer_contribution', 0.00)
+        )
+        print("-" * 20)
+        print(f"FRAIS DE REPAS")
+        print(f"Jours de présence      : {stats['BUREAU']}")
+        print(f"Montant déductible     : {meal_total:.2f} €")
+    
+    grand_total = train_total + mileage_total + remote_total + meal_total
+    print("-" * 20)
+    print(f"TOTAL DÉDUCTIBLE GLOBAL : {grand_total:.2f} €")
+    print("-" * 20)
 
 if __name__ == "__main__":
     run_analysis()
