@@ -8,27 +8,27 @@ pdf:
 # Méthode de détection de présence au bureau
 # Options possibles :
 # - 'sncf' : utilise le fichier CSV généré par sncf_extract.py
-# - 'calendar' : recherche un mot-clé spécifique dans votre calendrier (ex: "Bureau")
+# - 'calendar' : recherche un mot-clé spécifique dans votre calendrier (ex: "Télétravail")
 # - 'manual' : utilise une liste de dates fixes fournie ci-dessous
 office_presence:
-  method: "sncf"
-  calendar_keyword: "Bureau"
+  method: "calendar"
+  calendar_keyword: "Télétravail"
   manual_dates: ["2025-03-10", "2025-03-12"]
 
 # Paramètres Google Calendar
 calendar:
   name: "Famille"
-  holiday_keyword: "Conges Quentin"
+  holiday_keyword: "Conges Melina"
   start_date: "2025-01-01"
   end_date: "2025-12-31"
-  working_week_days: ["lundi", "mardi", "mercredi", "jeudi", "vendredi"]
+  working_week_days: ["lundi", "mardi", "mercredi", "jeudi"]
 
 # Paramètres des frais kilométriques (Impositions)
 mileage_expenses:
   enabled: true
-  horsepower: 5
+  horsepower: 3
   electric_vehicle: false
-  distance_per_day: 35
+  distance_per_day: 31
 
 # Paramètres des frais de télétravail (Impositions)
 remote_work_expenses:
@@ -38,3 +38,11 @@ remote_work_expenses:
   daily_rate: 2.70
   # Plafond annuel (626.40€ par défaut)
   annual_cap: 626.40
+
+# Paramètres des frais de repas (Impositions)
+# Source : https://www.impots.gouv.fr/particulier/frais-de-repas
+meal_expenses:
+  enabled: true
+  # Part patronale du ticket restaurant (ex: 5.00€)
+  # Si vous n'avez pas de tickets resto, mettez 0.
+  employer_contribution: 3.50

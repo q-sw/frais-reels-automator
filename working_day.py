@@ -1,5 +1,6 @@
 import datetime
 import os.path
+import sys
 import yaml
 import pandas as pd
 import holidays
@@ -13,9 +14,12 @@ from googleapiclient.errors import HttpError
 # Configuration
 SCOPES = ["https://www.googleapis.com/auth/calendar.readonly"]
 
-def load_config():
-    """Charge la configuration depuis le fichier YAML."""
-    with open("config.yaml", "r") as f:
+def load_config(config_path="config.yaml"):
+    """Charge la configuration depuis le fichier YAML spécifié."""
+    if not os.path.exists(config_path):
+        print(f"Erreur: Le fichier de configuration '{config_path}' est introuvable.")
+        sys.exit(1)
+    with open(config_path, "r") as f:
         return yaml.safe_load(f)
 
 def get_calendar_service():
@@ -196,7 +200,11 @@ def process_stats(start_date, end_date, holiday_days, presence_days, method, wor
     return stats
 
 def run_analysis():
-    config = load_config()
+    # Récupération du fichier de config via argument CLI ou défaut
+    config_file = sys.argv[1] if len(sys.argv) > 1 else "config.yaml"
+    print(f"Utilisation du fichier de configuration : {config_file}")
+    
+    config = load_config(config_file)
     cal_cfg = config['calendar']
     presence_cfg = config.get('office_presence', {})
     method = presence_cfg.get('method', 'sncf')
