@@ -28,7 +28,7 @@ mileage_expenses:
   enabled: true
   horsepower: 3
   electric_vehicle: false
-  distance_per_day: 31
+  distance_per_day: 30.5
 
 # Paramètres des frais de télétravail (Impositions)
 remote_work_expenses:
