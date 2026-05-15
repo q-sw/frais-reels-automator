@@ -243,12 +243,15 @@ def run_analysis():
     else:
         mile_cfg = config.get('mileage_expenses', {})
         if mile_cfg.get('enabled'):
-            dist_journaliere = mile_cfg.get('distance_per_day', 0)
-            total_dist = stats['BUREAU'] * dist_journaliere
+            dist_aller = Decimal(str(mile_cfg.get('distance_per_day', 0)))
+            # Aller-Retour plafonné à 80km par jour
+            dist_journaliere_ar = min(Decimal('80'), dist_aller * 2)
+            total_dist = stats['BUREAU'] * dist_journaliere_ar
+            
             mileage_total = calculate_mileage_expenses(total_dist, mile_cfg.get('horsepower', 5), mile_cfg.get('electric_vehicle', False))
             print("-" * 20)
             print(f"FRAIS KILOMÉTRIQUES ({mile_cfg.get('horsepower')} CV)")
-            print(f"  Formule : {stats['BUREAU']} jours bureau * {dist_journaliere} km = {total_dist} km")
+            print(f"  Formule : {stats['BUREAU']} jours bureau * {dist_journaliere_ar} km (A/R plafonné à 80km) = {total_dist} km")
             print(f"  Barème : Appliqué pour {mile_cfg.get('horsepower')} CV {'(+20% électrique)' if mile_cfg.get('electric_vehicle') else ''}")
             print(f"  Montant déductible : {mileage_total:.2f} €")
 
